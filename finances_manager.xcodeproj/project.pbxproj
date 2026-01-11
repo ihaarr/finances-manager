@@ -6,13 +6,30 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DB738CBD2F141BCD00CC4EC3 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = DB738CBC2F141BCD00CC4EC3 /* SQLite */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
-		DB738CA62F141B8300CC4EC3 /* finances-manager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "finances-manager.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB738CA62F141B8300CC4EC3 /* finances_manager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = finances_manager.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		DBBA91402F14332C0005C693 /* Exceptions for "finances-manager" folder in "finances_manager" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+			);
+			target = DB738CA52F141B8300CC4EC3 /* finances_manager */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		DB738CA82F141B8300CC4EC3 /* finances-manager */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DBBA91402F14332C0005C693 /* Exceptions for "finances-manager" folder in "finances_manager" target */,
+			);
 			path = "finances-manager";
 			sourceTree = "<group>";
 		};
@@ -23,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DB738CBD2F141BCD00CC4EC3 /* SQLite in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -40,7 +58,7 @@
 		DB738CA72F141B8300CC4EC3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DB738CA62F141B8300CC4EC3 /* finances-manager.app */,
+				DB738CA62F141B8300CC4EC3 /* finances_manager.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +66,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		DB738CA52F141B8300CC4EC3 /* finances-manager */ = {
+		DB738CA52F141B8300CC4EC3 /* finances_manager */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DB738CB12F141B8400CC4EC3 /* Build configuration list for PBXNativeTarget "finances-manager" */;
+			buildConfigurationList = DB738CB12F141B8400CC4EC3 /* Build configuration list for PBXNativeTarget "finances_manager" */;
 			buildPhases = (
 				DB738CA22F141B8300CC4EC3 /* Sources */,
 				DB738CA32F141B8300CC4EC3 /* Frameworks */,
@@ -63,11 +81,12 @@
 			fileSystemSynchronizedGroups = (
 				DB738CA82F141B8300CC4EC3 /* finances-manager */,
 			);
-			name = "finances-manager";
+			name = finances_manager;
 			packageProductDependencies = (
+				DB738CBC2F141BCD00CC4EC3 /* SQLite */,
 			);
 			productName = "finances-manager";
-			productReference = DB738CA62F141B8300CC4EC3 /* finances-manager.app */;
+			productReference = DB738CA62F141B8300CC4EC3 /* finances_manager.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,7 +104,7 @@
 					};
 				};
 			};
-			buildConfigurationList = DB738CA12F141B8300CC4EC3 /* Build configuration list for PBXProject "finances-manager" */;
+			buildConfigurationList = DB738CA12F141B8300CC4EC3 /* Build configuration list for PBXProject "finances_manager" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -94,12 +113,15 @@
 			);
 			mainGroup = DB738C9D2F141B8300CC4EC3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DB738CBB2F141BCD00CC4EC3 /* XCRemoteSwiftPackageReference "SQLite" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DB738CA72F141B8300CC4EC3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				DB738CA52F141B8300CC4EC3 /* finances-manager */,
+				DB738CA52F141B8300CC4EC3 /* finances_manager */,
 			);
 		};
 /* End PBXProject section */
@@ -261,6 +283,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -269,12 +292,16 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "me.finances-manager";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -293,6 +320,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -301,19 +329,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "me.finances-manager";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		DB738CA12F141B8300CC4EC3 /* Build configuration list for PBXProject "finances-manager" */ = {
+		DB738CA12F141B8300CC4EC3 /* Build configuration list for PBXProject "finances_manager" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DB738CAF2F141B8400CC4EC3 /* Debug */,
@@ -322,7 +354,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DB738CB12F141B8400CC4EC3 /* Build configuration list for PBXNativeTarget "finances-manager" */ = {
+		DB738CB12F141B8400CC4EC3 /* Build configuration list for PBXNativeTarget "finances_manager" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				DB738CB22F141B8400CC4EC3 /* Debug */,
@@ -332,6 +364,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DB738CBB2F141BCD00CC4EC3 /* XCRemoteSwiftPackageReference "SQLite" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stephencelis/SQLite.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.15.4;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DB738CBC2F141BCD00CC4EC3 /* SQLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DB738CBB2F141BCD00CC4EC3 /* XCRemoteSwiftPackageReference "SQLite" */;
+			productName = SQLite;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DB738C9E2F141B8300CC4EC3 /* Project object */;
 }

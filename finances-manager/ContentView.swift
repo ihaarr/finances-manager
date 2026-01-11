@@ -1,21 +1,15 @@
-//
-//  ContentView.swift
-//  finances-manager
-//
-//  Created by Ihar on 11.01.2026.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var accViewModel = AccountViewModel()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            AccountsTabView(accountsViewModel: accViewModel)
+                .tabItem {
+                    Label("Счета", systemImage: "")
+                }
         }
-        .padding()
     }
 }
 
