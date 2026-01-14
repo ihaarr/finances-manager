@@ -81,7 +81,7 @@ class SubcategoryTable {
     
     public func update(subcategory: Subcategory) -> Swift.Result<(), Err> {
         do {
-            try self.conn.run(SubcategoryTable.table.update(
+            try self.conn.run(SubcategoryTable.table.filter(SubcategoryTable.Schema.uuid == subcategory.uuid).update(
                 SubcategoryTable.Schema.name <- subcategory.name,
                 SubcategoryTable.Schema.categoryId <- subcategory.categoryId,
             ))
@@ -173,7 +173,7 @@ class CategoryTable {
     
     public func update(category: Category) -> Swift.Result<(), Err> {
         do {
-            try self.conn.run(CategoryTable.table.update(
+            try self.conn.run(CategoryTable.table.filter(CategoryTable.Schema.uuid == category.uuid).update(
                 CategoryTable.Schema.name <- category.name,
                 CategoryTable.Schema.type <- category.type.rawValue,
             ))
