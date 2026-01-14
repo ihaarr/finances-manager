@@ -19,6 +19,7 @@ struct CategoryEditView: View {
                     if !newName.isEmpty && newName != category.name {
                         category.name = newName
                     }
+                    categoriesViewModel.update(category: category)
                     dismiss()
                 }
                 Button("", systemImage: "trash", role: .destructive) {

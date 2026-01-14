@@ -28,6 +28,7 @@ struct SubcategoryEditView: View {
                             subcategory.categoryId = categorySelected.uuid
                         }
                     }
+                    categoriesViewModel.update(subcategory: subcategory)
                     dismiss()
                 }
                 Button("", systemImage: "trash", role: .destructive) {

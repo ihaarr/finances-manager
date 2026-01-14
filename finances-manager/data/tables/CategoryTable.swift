@@ -8,7 +8,7 @@ class SubcategoryTable {
         
         static func create(t: TableBuilder) {
             t.column(uuid, primaryKey: true)
-            t.column(name)
+            t.column(name, unique: true)
             t.column(categoryId)
             t.foreignKey(categoryId, references: AccountTable.table, uuid)
         }
@@ -59,6 +59,29 @@ class SubcategoryTable {
         do {
             try conn.run(SubcategoryTable.table.insert(
                 SubcategoryTable.Schema.uuid <- subcategory.uuid,
+                SubcategoryTable.Schema.name <- subcategory.name,
+                SubcategoryTable.Schema.categoryId <- subcategory.categoryId,
+            ))
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
+    }
+    
+    public func delete(subcategory: Subcategory) -> Swift.Result<(), Err> {
+        do {
+            try self.conn.run(SubcategoryTable.table.filter(SubcategoryTable.Schema.uuid == subcategory.uuid).delete())
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
+    }
+    
+    public func update(subcategory: Subcategory) -> Swift.Result<(), Err> {
+        do {
+            try self.conn.run(SubcategoryTable.table.update(
                 SubcategoryTable.Schema.name <- subcategory.name,
                 SubcategoryTable.Schema.categoryId <- subcategory.categoryId,
             ))
@@ -128,6 +151,29 @@ class CategoryTable {
         do {
             try conn.run(CategoryTable.table.insert(
                 CategoryTable.Schema.uuid <- category.uuid,
+                CategoryTable.Schema.name <- category.name,
+                CategoryTable.Schema.type <- category.type.rawValue,
+            ))
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
+    }
+    
+    public func delete(category: Category) -> Swift.Result<(), Err> {
+        do {
+            try self.conn.run(CategoryTable.table.filter(CategoryTable.Schema.uuid == category.uuid).delete())
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
+    }
+    
+    public func update(category: Category) -> Swift.Result<(), Err> {
+        do {
+            try self.conn.run(CategoryTable.table.update(
                 CategoryTable.Schema.name <- category.name,
                 CategoryTable.Schema.type <- category.type.rawValue,
             ))
