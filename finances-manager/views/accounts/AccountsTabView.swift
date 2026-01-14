@@ -79,32 +79,20 @@ struct AccountsTabView: View {
                 Spacer()
                 Text("Счета")
                 Button("", systemImage: "plus") {
-                    accountsViewModel.insert()
+                    showCreateSheet = true
                 }
             }
             .padding([.vertical, .horizontal])
             List {
-                ListAccountsView(accounts: accountsViewModel.accounts.filter{
-                    switch $0 {
-                    case .card(_): return true
-                    default: return false
-                    }
-                }, groupName: Account.StringRepr.card)
-                ListAccountsView(accounts: accountsViewModel.accounts.filter{
-                    switch $0 {
-                    case .savings(_): return true
-                    default: return false
-                    }
-                }, groupName: Account.StringRepr.savings)
-                ListAccountsView(accounts: accountsViewModel.accounts.filter{
-                    switch $0 {
-                    case .credit(_): return true
-                    default: return false
-                    }
-                }, groupName: Account.StringRepr.credit)
+                ListAccountsView(accounts: accountsViewModel.accounts.cards, groupName: Account.Typ.StringRepr.card)
+                ListAccountsView(accounts: accountsViewModel.accounts.savings, groupName: Account.Typ.StringRepr.savings)
+                ListAccountsView(accounts: accountsViewModel.accounts.credits, groupName: Account.Typ.StringRepr.credit)
             }
             Spacer()
         }
         .padding([.vertical, .horizontal])
+        .sheet(isPresented: $showCreateSheet) {
+            CreateAccountView(accountsViewModel: accountsViewModel)
+        }
     }
 }

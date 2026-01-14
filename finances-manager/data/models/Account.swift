@@ -1,6 +1,8 @@
 import Foundation
-enum Currency: Int {
-    case rub
+enum Currency: Int, CaseIterable, Identifiable {
+    var id: Self { self }
+    
+    case rub = 0
     
     var symbol: String {
         switch self {
@@ -37,6 +39,29 @@ class Credit: AccountGeneral {
 }
 
 enum Account: Identifiable {
+    enum Typ: CaseIterable {
+        case card, savings, credit
+        
+        struct Number {
+            public static let card: Int64 = 1
+            public static let savings: Int64 = 2
+            public static let credit: Int64 = 3
+        }
+        struct StringRepr {
+            public static let card = "Карты"
+            public static let savings = "Накопления"
+            public static let credit = "Кредиты"
+        }
+        
+        var string: String {
+            switch self {
+            case .card: return StringRepr.card
+            case .savings: return StringRepr.savings
+            case .credit: return StringRepr.credit
+            }
+        }
+    }
+    
     var id: String {
         switch self {
         case .card(let c): return c.uuid
@@ -44,17 +69,7 @@ enum Account: Identifiable {
         case .credit(let c): return c.uuid
         }
     }
-    
-    struct Number {
-        public static let card: Int64 = 1
-        public static let savings: Int64 = 2
-        public static let credit: Int64 = 3
-    }
-    struct StringRepr {
-        public static let card = "Карты"
-        public static let savings = "Накопления"
-        public static let credit = "Кредиты"
-    }
+
     case card(Card)
     case savings(Savings)
     case credit(Credit)
@@ -73,22 +88,22 @@ enum Account: Identifiable {
     public var typeToString: String {
         switch self {
         case .card(_):
-            return StringRepr.card
+            return Typ.StringRepr.card
         case .savings(_):
-            return StringRepr.savings
+            return Typ.StringRepr.savings
         case .credit(_):
-            return StringRepr.credit
+            return Typ.StringRepr.credit
         }
     }
     
     public var typeToInt: Int64 {
         switch self {
         case .card(_):
-            return Number.card
+            return Typ.Number.card
         case .savings(_):
-            return Number.savings
+            return Typ.Number.savings
         case .credit(_):
-            return Number.credit
+            return Typ.Number.credit
         }
     }
 }
@@ -112,6 +127,33 @@ extension [Account] {
                 return !acc.byDefault
             default:
                 return false
+            }
+        }
+    }
+    
+    var cards: [Account] {
+        return self.filter{
+            switch $0 {
+            case .card(_): return true
+            default: return false
+            }
+        }
+    }
+    
+    var savings: [Account] {
+        return self.filter{
+            switch $0 {
+            case .savings(_): return true
+            default: return false
+            }
+        }
+    }
+    
+    var credits: [Account] {
+        return self.filter{
+            switch $0 {
+            case .credit(_): return true
+            default: return false
             }
         }
     }

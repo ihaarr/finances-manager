@@ -29,31 +29,39 @@ class AccountTable {
     }
     
     private static let name = "account"
-    private let table = Table(name)
+    static let table = Table(name)
     private let conn: Connection
-    static let shared = AccountTable(conn: DatabaseManager.shared.conn)
     
     init(conn: Connection) {
         self.conn = conn
         do {
-            try conn.run(table.create(ifNotExists: true) {
+            try conn.run(AccountTable.table.create(ifNotExists: true) {
                 t in
                 Schema.create(t: t)
+                print("table \(AccountTable.name) created")
             })
         } catch {
-            fatalError("Failed to create account table: \(error)")
+            fatalError("Failed to create \(AccountTable.name) table: \(error)")
         }
     }
     
     public enum Err: Error {
-        case invaluuidType, failedPrepare, failedInsert(Error)
+        case invalidType, failedPrepare, failedInsert(Error)
+        
+        var string: String {
+            switch self {
+            case .invalidType: return "invalid account type"
+            case .failedPrepare: return "failed to prepare"
+            case .failedInsert(let err): return "failed to insert: \(err)"
+            }
+        }
     }
     
     public func fetchAll() -> Swift.Result<[Account], Err> {
         var accounts: [Account] = []
         
         do {
-            for account in try self.conn.prepare(table) {
+            for account in try self.conn.prepare(AccountTable.table) {
                 let uuid = account[Schema.uuid]
                 let name = account[Schema.name]
                 let balance = account[Schema.balance]
@@ -63,7 +71,7 @@ class AccountTable {
                 
                 let type = account[Schema.type]
                 switch type {
-                case Account.Number.card:
+                case Account.Typ.Number.card:
                     let card = Card()
                     card.uuid = uuid
                     card.name = name
@@ -72,7 +80,9 @@ class AccountTable {
                     card.deleted = deleted
                     card.currency = currency
                     card.byDefault = account[Schema.byDefault]!
-                case Account.Number.savings:
+                    
+                    accounts.append(Account.card(card))
+                case Account.Typ.Number.savings:
                     let savings = Savings()
                     savings.uuid = uuid
                     savings.name = name
@@ -80,7 +90,9 @@ class AccountTable {
                     savings.canTransfer = canTransfer
                     savings.deleted = deleted
                     savings.currency = currency
-                case Account.Number.credit:
+                    
+                    accounts.append(Account.savings(savings))
+                case Account.Typ.Number.credit:
                     let credit = Credit()
                     credit.uuid = uuid
                     credit.name = name
@@ -89,8 +101,10 @@ class AccountTable {
                     credit.deleted = deleted
                     credit.currency = currency
                     credit.creditLimit = account[Schema.creditLimit]!
+                    
+                    accounts.append(Account.credit(credit))
                 default:
-                    return .failure(Err.invaluuidType)
+                    return .failure(Err.invalidType)
                 }
             }
         } catch {
@@ -104,7 +118,7 @@ class AccountTable {
         do {
             switch account {
             case .card(let card):
-                try conn.run(table.insert(
+                try conn.run(AccountTable.table.insert(
                     AccountTable.Schema.uuid <- card.uuid,
                     AccountTable.Schema.name <- card.name,
                     AccountTable.Schema.balance <- card.balance,
@@ -112,9 +126,10 @@ class AccountTable {
                     AccountTable.Schema.deleted <- card.deleted,
                     AccountTable.Schema.currency <- Int64(card.currency.rawValue),
                     AccountTable.Schema.byDefault <- card.byDefault,
+                    AccountTable.Schema.type <- account.typeToInt
                 ))
             case .credit(let credit):
-                try conn.run(table.insert(
+                try conn.run(AccountTable.table.insert(
                     AccountTable.Schema.uuid <- credit.uuid,
                     AccountTable.Schema.name <- credit.name,
                     AccountTable.Schema.balance <- credit.balance,
@@ -122,15 +137,17 @@ class AccountTable {
                     AccountTable.Schema.deleted <- credit.deleted,
                     AccountTable.Schema.currency <- Int64(credit.currency.rawValue),
                     AccountTable.Schema.creditLimit <- credit.creditLimit,
+                    AccountTable.Schema.type <- account.typeToInt
                 ))
             case .savings(let savings):
-                try conn.run(table.insert(
+                try conn.run(AccountTable.table.insert(
                     AccountTable.Schema.uuid <- savings.uuid,
                     AccountTable.Schema.name <- savings.name,
                     AccountTable.Schema.balance <- savings.balance,
                     AccountTable.Schema.canTransfer <- savings.canTransfer,
                     AccountTable.Schema.deleted <- savings.deleted,
                     AccountTable.Schema.currency <- Int64(savings.currency.rawValue),
+                    AccountTable.Schema.type <- account.typeToInt
                 ))
             }
             return .success(())

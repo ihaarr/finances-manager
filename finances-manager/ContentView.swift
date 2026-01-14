@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var accViewModel = AccountViewModel()
+    @StateObject var categoriesViewModel = CategoryViewModel()
     
     var body: some View {
         TabView {
@@ -9,6 +10,7 @@ struct ContentView: View {
                 .tabItem {
                     Label("Счета", systemImage: "")
                 }
+            CategoriesTabView(categoriesViewModel: categoriesViewModel)
         }
     }
 }

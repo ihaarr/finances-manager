@@ -4,20 +4,15 @@ import Combine
 class AccountViewModel: ObservableObject {
     @Published var accounts = [Account]()
     
-    func fetchAll() {
-        accounts = try! AccountTable.shared.fetchAll().get()
+    init() {
+        accounts = try! DatabaseManager.shared.accountTable.fetchAll().get()
     }
     
-    func insert() {
-        let card = Card()
-        card.name = "Hello"
-        accounts.append(Account.card(card))
-        /*
-        if case .failure(let e) = AccountTable.shared.insert(account: acc) {
-            print("Account insert failed: \(e)")
+    func insert(account: Account) {
+        if case let .failure(err) = DatabaseManager.shared.accountTable.insert(account: account) {
+            print("Failed to insert to table account: \(err.string)")
         } else {
-            accounts.append(acc)
+            accounts.append(account)
         }
-        */
     }
 }
