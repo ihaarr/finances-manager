@@ -46,15 +46,7 @@ class AccountTable {
     }
     
     public enum Err: Error {
-        case invalidType, failedPrepare, failedInsert(Error)
-        
-        var string: String {
-            switch self {
-            case .invalidType: return "invalid account type"
-            case .failedPrepare: return "failed to prepare"
-            case .failedInsert(let err): return "failed to insert: \(err)"
-            }
-        }
+        case invalidType, failedPrepare, fail(Error)
     }
     
     public func fetchAll() -> Swift.Result<[Account], Err> {
@@ -152,7 +144,53 @@ class AccountTable {
             }
             return .success(())
         } catch {
-            return .failure(Err.failedInsert(error))
+            return .failure(Err.fail(error))
         }
+    }
+    
+    public func delete(account: Account) -> Swift.Result<(), Err> {
+        do {
+            switch account {
+            case .card(let acc):
+                try self.conn.run(AccountTable.table.filter(AccountTable.Schema.uuid == acc.uuid).delete())
+            case .savings(let acc):
+                try self.conn.run(AccountTable.table.filter(AccountTable.Schema.uuid == acc.uuid).delete())
+            case .credit(let acc):
+                try self.conn.run(AccountTable.table.filter(AccountTable.Schema.uuid == acc.uuid).delete())
+            }
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
+    }
+    
+    public func update(account: Account) -> Swift.Result<(), Err> {
+        do {
+            switch account {
+            case .card(let card):
+                let acc = AccountTable.table.filter(AccountTable.Schema.uuid == card.uuid)
+                try conn.run(acc.update(
+                    AccountTable.Schema.name <- card.name,
+                    AccountTable.Schema.byDefault <- card.byDefault,
+                ))
+            case .credit(let credit):
+                let acc = AccountTable.table.filter(AccountTable.Schema.uuid == credit.uuid)
+                try conn.run(acc.update(
+                    AccountTable.Schema.name <- credit.name,
+                    AccountTable.Schema.deleted <- credit.deleted,
+                    AccountTable.Schema.creditLimit <- credit.creditLimit,
+                ))
+            case .savings(let savings):
+                let acc = AccountTable.table.filter(AccountTable.Schema.uuid == savings.uuid)
+                try conn.run(acc.update(
+                    AccountTable.Schema.name <- savings.name,
+                ))
+            }
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        
+        return .success(())
     }
 }

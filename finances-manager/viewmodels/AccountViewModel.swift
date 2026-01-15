@@ -10,9 +10,21 @@ class AccountViewModel: ObservableObject {
     
     func insert(account: Account) {
         if case let .failure(err) = DatabaseManager.shared.accountTable.insert(account: account) {
-            print("Failed to insert to table account: \(err.string)")
+            print("Failed to insert to table account: \(err)")
         } else {
             accounts.append(account)
+        }
+    }
+    
+    func delete(account: Account) {
+        if case let .failure(err) = DatabaseManager.shared.accountTable.delete(account: account) {
+            print("Failed to remove account: \(err)")
+        }
+    }
+    
+    func update(account: Account) {
+        if case let .failure(err) = DatabaseManager.shared.accountTable.update(account: account) {
+            print("Failed to update update: \(err)")
         }
     }
 }

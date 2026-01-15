@@ -24,6 +24,7 @@ struct AccountRowView: View {
 }
 
 struct ListAccountsView: View {
+    @ObservedObject var accountsViewModel: AccountViewModel
     let accounts: [Account]
     let groupName: String
     
@@ -65,6 +66,10 @@ struct ListAccountsView: View {
                 }
             }
         }
+        .sheet(item: $editingAccount) {
+            acc in
+            EditAccountView(accountsViewModel: accountsViewModel, account: acc)
+        }
     }
 }
 
@@ -84,9 +89,9 @@ struct AccountsTabView: View {
             }
             .padding([.vertical, .horizontal])
             List {
-                ListAccountsView(accounts: accountsViewModel.accounts.cards, groupName: Account.Typ.StringRepr.card)
-                ListAccountsView(accounts: accountsViewModel.accounts.savings, groupName: Account.Typ.StringRepr.savings)
-                ListAccountsView(accounts: accountsViewModel.accounts.credits, groupName: Account.Typ.StringRepr.credit)
+                ListAccountsView(accountsViewModel: accountsViewModel, accounts: accountsViewModel.accounts.cards, groupName: Account.Typ.StringRepr.card)
+                ListAccountsView(accountsViewModel: accountsViewModel, accounts: accountsViewModel.accounts.savings, groupName: Account.Typ.StringRepr.savings)
+                ListAccountsView(accountsViewModel: accountsViewModel, accounts: accountsViewModel.accounts.credits, groupName: Account.Typ.StringRepr.credit)
             }
             Spacer()
         }

@@ -28,16 +28,12 @@ struct AddCategorySheetView: View {
                     if name.isEmpty {
                         print("Empty")
                     } else {
-                        do {
-                            if let parentCategory {
-                                categoriesViewModel.insert(subcategory: Subcategory(categoryId: parentCategory.uuid, name: name))
-                            } else {
-                                categoriesViewModel.insert(category: Category(type: categoryType, name: name))
-                            }
-                            dismiss()
-                        } catch {
-                            didError = true
+                        if let parentCategory {
+                            categoriesViewModel.insert(subcategory: Subcategory(categoryId: parentCategory.uuid, name: name))
+                        } else {
+                            categoriesViewModel.insert(category: Category(type: categoryType, name: name))
                         }
+                        dismiss()
                     }
                 })
                 .alert("Не удалось создать", isPresented: $didError) {

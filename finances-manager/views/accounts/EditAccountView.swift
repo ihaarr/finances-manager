@@ -1,45 +1,28 @@
 import SwiftUI
 import SwiftData
 
-@Observable
-fileprivate class ByDefaultSetting {
-    var wasSetted = false
-    var value = false {
-        didSet {
-            wasSetted = true
-        }
-    }
-}
 
 struct EditAccountView: View {
-    var accounts: [Account]
+    @ObservedObject var accountsViewModel: AccountViewModel
     var account: Account
     
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
     
     @State private var sheet = SheetContent.type
     @State private var showSheet = false
     
     @State private var name = ""
-    @State private var type: AccountType?
-    @State private var currency: Currency?
-    @State private var balance = ""
-    @State private var toggleByDefault = ByDefaultSetting()
+    @State private var byDefault = false
     @State private var creditLimit = ""
     
     var textBalance: String {
         if !creditLimit.isEmpty {
             return creditLimit
         }
-        if let creditLimit = account.creditLimit {
-            return "\(creditLimit)"
+        if case .credit(let c) = account {
+            return "\(c.creditLimit)"
         }
         return "Кредитный лимит"
-    }
-    
-    var typeAccount: AccountType {
-        return type ?? account.type
     }
     
     var body: some View {
@@ -52,37 +35,29 @@ struct EditAccountView: View {
                 Text("Редактировать счет")
                 Spacer()
                 Button("", systemImage: "checkmark") {
-                    if !name.isEmpty {
-                        account.name = name
-                    }
-                    if let type {
-                        account.type = type
-                    }
-                    if !creditLimit.isEmpty && account.type == AccountType.credit {
-                        account.creditLimit = Int64(creditLimit)!
-                    }
-                    if account.type == AccountType.card && toggleByDefault.wasSetted {
-                        account.byDefault = toggleByDefault.value
-                        if accounts.byDefault == account {
-                            accounts.byDefault?.byDefault = false
-                            accounts.firstNonDefault?.byDefault = true
-                        } else {
-                            accounts.byDefault?.byDefault = false
+                    switch account {
+                    case .card(let card):
+                        if !name.isEmpty {
+                            card.name = name
                         }
-                    } else {
-                        if account.byDefault {
-                            accounts.firstNonDefault?.byDefault = true
+                        card.byDefault = byDefault
+                    case .savings(let savings):
+                        if !name.isEmpty {
+                            savings.name = name
                         }
-                        account.byDefault = false
+                    case .credit(let credit):
+                        if !name.isEmpty {
+                            credit.name = name
+                        }
+                        if !creditLimit.isEmpty {
+                            credit.creditLimit = Int64(creditLimit)!
+                        }
                     }
-                    if !balance.isEmpty {
-                        account.balance = Int64(balance)!
-                    }
-                    
+                    accountsViewModel.update(account: account)
                     dismiss()
                 }
                 Button("", systemImage: "trash", role: .destructive) {
-                    account.deleted = true
+                    accountsViewModel.delete(account: account)
                     dismiss()
                 }
             }
@@ -90,38 +65,13 @@ struct EditAccountView: View {
             
             List {
                 TextField(name.isEmpty ? account.name : "Название", text: $name)
-                
-                Button() {
-                    sheet = SheetContent.type
-                    showSheet.toggle()
-                } label: {
-                    Text(type?.string ?? account.type.string)
-                }
-                
-                Button() {
-                    sheet = SheetContent.currency
-                    showSheet.toggle()
-                } label: {
-                    Text(currency?.string ?? account.currency.string)
-                }
-                
-                TextField(balance.isEmpty ? "\(account.balance)" :"Баланс", text: $balance)
-                if typeAccount == AccountType.credit {
+                if case .card(_) = account {
+                    Toggle("Сделать по умолчанию?", isOn: $byDefault)
+                        .toggleStyle(.switch)
+                } else if case .credit(_) = account {
                     TextField(textBalance, text: $creditLimit)
                 }
-                
-                if typeAccount == AccountType.card {
-                    Toggle("Сделать по умолчанию?", isOn: $toggleByDefault.value)
-                        .toggleStyle(.switch)
-                }
             }
-            .sheet(isPresented: $showSheet, content: {
-                switch sheet {
-                case .type: ChooseAccountTypeView(type: $type)
-                case .currency: ChooseCurrencyView(currency: $currency)
-                }
-            })
-            
             Spacer()
         }
         .padding([.vertical, .horizontal])

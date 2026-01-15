@@ -1,7 +1,36 @@
 import SwiftUI
 
-struct ChooseAccountView: View {
+struct ChooseAccountListView: View {
     let accounts: [Account]
+    @Binding var account: Account?
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        ForEach(accounts) {
+            acc in
+            Button() {
+                account = acc
+                dismiss()
+            } label: {
+                HStack {
+                    Text(acc.name)
+                    Spacer()
+                    switch acc {
+                    case .card(let card):
+                        Text("\(card.balance) \(card.currency.symbol)")
+                    case .savings(let savings):
+                        Text("\(savings.balance) \(savings.currency.symbol)")
+                    case .credit(let credit):
+                        Text("\(credit.balance) / \(credit.creditLimit) \(credit.currency.symbol)")
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ChooseAccountView: View {
+    @ObservedObject var accountsViewModel: AccountViewModel
     @Binding var account: Account?
     @Environment(\.dismiss) private var dismiss
     
@@ -20,23 +49,14 @@ struct ChooseAccountView: View {
             }
             .padding([.horizontal, .vertical])
             
-            List(AccountType.allCases, id: \.self) {
-                t in
-                Section(t.string) {
-                    ForEach(accounts.filter{ $0.type == t && $0.canTransfer && !$0.deleted}) {
-                        acc in
-                        Button() {
-                            account = acc
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Text(acc.name)
-                                Spacer()
-                                Text(" \(acc.balance) \(acc.currency.symbol)")
-                            }
-                        }
-                    }
-                }
+            Section(Account.Typ.StringRepr.card) {
+                ChooseAccountListView(accounts: accountsViewModel.accounts.cards, account: $account)
+            }
+            Section(Account.Typ.StringRepr.savings) {
+                ChooseAccountListView(accounts: accountsViewModel.accounts.savings, account: $account)
+            }
+            Section(Account.Typ.StringRepr.credit) {
+                ChooseAccountListView(accounts: accountsViewModel.accounts.credits, account: $account)
             }
         }
     }
