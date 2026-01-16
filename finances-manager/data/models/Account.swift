@@ -17,30 +17,27 @@ enum Currency: Int, CaseIterable, Identifiable {
     }
 }
 
-class AccountGeneral {
+class Account: Identifiable, CustomStringConvertible {
     var uuid: String = UUID().uuidString
     var name: String = ""
     var balance: Int64 = 0
     var currency: Currency = Currency.rub
     var canTransfer: Bool = false
     var deleted: Bool = false
-}
-
-class Card: AccountGeneral {
-    var byDefault: Bool = false
-}
-
-class Savings: AccountGeneral {
     
-}
-
-class Credit: AccountGeneral {
-    var creditLimit: Int64 = 0
-}
-
-enum Account: Identifiable {
-    enum Typ: CaseIterable {
-        case card, savings, credit
+    var description: String {
+        return """
+            uuid = \(uuid),
+            name = \(name),
+            balance = \(balance)
+            """
+    }
+    
+    enum Typ: CaseIterable, Identifiable {
+        static var allCases: [Account.Typ] {
+            return [.card(byDefault: false), .savings, .credit(creditLimit: 0)]
+        }
+        case card(byDefault: Bool), savings, credit(creditLimit: Int64)
         
         struct Number {
             public static let card: Int64 = 1
@@ -60,60 +57,63 @@ enum Account: Identifiable {
             case .credit: return StringRepr.credit
             }
         }
-    }
-    
-    var id: String {
-        switch self {
-        case .card(let c): return c.uuid
-        case .savings(let c): return c.uuid
-        case .credit(let c): return c.uuid
-        }
-    }
-
-    case card(Card)
-    case savings(Savings)
-    case credit(Credit)
-    
-    var name: String {
-        switch self {
-        case .card(let c):
-            return c.name
-        case .savings(let c):
-            return c.name
-        case .credit(let c):
-            return c.name
+        
+        var id: Int {
+            switch self {
+            case .card(_):
+                return Int(Typ.Number.card)
+            case .savings:
+                return Int(Typ.Number.savings)
+            case .credit(_):
+                return Int(Typ.Number.credit)
+            }
         }
     }
     
-    public var typeToString: String {
-        switch self {
+    var type: Typ = Typ.card(byDefault: false)
+    var id: String { self.uuid }
+    
+    var typeToString: String {
+        switch self.type {
         case .card(_):
             return Typ.StringRepr.card
-        case .savings(_):
+        case .savings:
             return Typ.StringRepr.savings
         case .credit(_):
             return Typ.StringRepr.credit
         }
     }
     
-    public var typeToInt: Int64 {
-        switch self {
+    var typeToInt: Int64 {
+        switch self.type {
         case .card(_):
             return Typ.Number.card
-        case .savings(_):
+        case .savings:
             return Typ.Number.savings
         case .credit(_):
             return Typ.Number.credit
         }
+    }
+    
+    func copy() -> Account {
+        let acc = Account()
+        acc.uuid = self.uuid
+        acc.name = self.name
+        acc.balance = self.balance
+        acc.currency = self.currency
+        acc.canTransfer = self.canTransfer
+        acc.deleted = self.deleted
+        acc.type = self.type
+        return acc
     }
 }
 
 extension [Account] {
     var byDefault: Account? {
         return self.first{
-            switch $0 {
-            case .card(let acc):
-                return acc.byDefault
+            switch $0.type {
+            case .card(let byDefault):
+                return byDefault
             default:
                 return false
             }
@@ -122,9 +122,9 @@ extension [Account] {
     
     var firstNonDefault: Account? {
         return self.first{
-            switch $0 {
-            case .card(let acc):
-                return !acc.byDefault
+            switch $0.type {
+            case .card(let byDefault):
+                return !byDefault
             default:
                 return false
             }
@@ -133,7 +133,7 @@ extension [Account] {
     
     var cards: [Account] {
         return self.filter{
-            switch $0 {
+            switch $0.type {
             case .card(_): return true
             default: return false
             }
@@ -142,8 +142,8 @@ extension [Account] {
     
     var savings: [Account] {
         return self.filter{
-            switch $0 {
-            case .savings(_): return true
+            switch $0.type {
+            case .savings: return true
             default: return false
             }
         }
@@ -151,7 +151,7 @@ extension [Account] {
     
     var credits: [Account] {
         return self.filter{
-            switch $0 {
+            switch $0.type {
             case .credit(_): return true
             default: return false
             }

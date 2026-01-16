@@ -15,13 +15,11 @@ struct ChooseAccountListView: View {
                 HStack {
                     Text(acc.name)
                     Spacer()
-                    switch acc {
-                    case .card(let card):
-                        Text("\(card.balance) \(card.currency.symbol)")
-                    case .savings(let savings):
-                        Text("\(savings.balance) \(savings.currency.symbol)")
-                    case .credit(let credit):
-                        Text("\(credit.balance) / \(credit.creditLimit) \(credit.currency.symbol)")
+                    switch acc.type {
+                    case .card(_), .savings:
+                        Text("\(acc.balance) \(acc.currency.symbol)")
+                    case .credit(let creditLimit):
+                        Text("\(acc.balance) / \(creditLimit) \(acc.currency.symbol)")
                     }
                 }
             }

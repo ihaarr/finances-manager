@@ -19,8 +19,8 @@ struct EditAccountView: View {
         if !creditLimit.isEmpty {
             return creditLimit
         }
-        if case .credit(let c) = account {
-            return "\(c.creditLimit)"
+        if case .credit(let c) = account.type {
+            return "\(c)"
         }
         return "Кредитный лимит"
     }
@@ -35,25 +35,21 @@ struct EditAccountView: View {
                 Text("Редактировать счет")
                 Spacer()
                 Button("", systemImage: "checkmark") {
-                    switch account {
-                    case .card(let card):
-                        if !name.isEmpty {
-                            card.name = name
-                        }
-                        card.byDefault = byDefault
-                    case .savings(let savings):
-                        if !name.isEmpty {
-                            savings.name = name
-                        }
-                    case .credit(let credit):
-                        if !name.isEmpty {
-                            credit.name = name
-                        }
-                        if !creditLimit.isEmpty {
-                            credit.creditLimit = Int64(creditLimit)!
-                        }
+                    let newAcc = account.copy()
+                    
+                    if !name.isEmpty {
+                        newAcc.name = name
                     }
-                    accountsViewModel.update(account: account)
+                    switch account.type {
+                    case .card(_):
+                        newAcc.type = Account.Typ.card(byDefault: byDefault)
+                    case .credit(_):
+                        if !creditLimit.isEmpty {
+                            newAcc.type = Account.Typ.credit(creditLimit: Int64(creditLimit)!)
+                        }
+                    default: break
+                    }
+                    accountsViewModel.update(account: newAcc)
                     dismiss()
                 }
                 Button("", systemImage: "trash", role: .destructive) {
@@ -65,10 +61,10 @@ struct EditAccountView: View {
             
             List {
                 TextField(name.isEmpty ? account.name : "Название", text: $name)
-                if case .card(_) = account {
+                if case .card(_) = account.type {
                     Toggle("Сделать по умолчанию?", isOn: $byDefault)
                         .toggleStyle(.switch)
-                } else if case .credit(_) = account {
+                } else if case .credit(_) = account.type {
                     TextField(textBalance, text: $creditLimit)
                 }
             }

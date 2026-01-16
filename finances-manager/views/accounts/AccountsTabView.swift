@@ -10,13 +10,11 @@ struct AccountRowView: View {
         } label: {
             Text(account.name)
             Spacer()
-            switch account {
-            case .card(let card):
-                Text("\(card.balance) \(card.currency.symbol)")
-            case .savings(let savings):
-                Text("\(savings.balance) \(savings.currency.symbol)")
-            case .credit(let credit):
-                Text("\(credit.balance) / \(credit.creditLimit) \(credit.currency.symbol)")
+            switch account.type {
+            case .card(_), .savings:
+                Text("\(account.balance) \(account.currency.symbol)")
+            case .credit(let creditLimit):
+                Text("\(account.balance) / \(creditLimit) \(account.currency.symbol)")
             }
         }
         .buttonStyle(.borderless)

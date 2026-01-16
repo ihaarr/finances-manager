@@ -22,7 +22,7 @@ struct ChooseAccountTypeView: View {
             }
             .padding([.vertical, .horizontal])
         }
-        ForEach(Account.Typ.allCases, id: \.self) {
+        ForEach(Account.Typ.allCases) {
             t in
             Button(t.string, action: {
                 type = t
@@ -72,15 +72,11 @@ struct CreateAccountView: View {
     @State private var showSheet = false
     
     @State private var name = ""
-    @State private var type = Account.Typ.card
+    @State private var type: Account.Typ = Account.Typ.card(byDefault: false)
     @State private var currency: Currency = Currency.rub
     @State private var balance = ""
     @State private var toggleByDefault = false
     @State private var creditLimit = ""
-    
-    var byDefault: Bool {
-        return type == Account.Typ.card && toggleByDefault
-    }
     
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -95,36 +91,23 @@ struct CreateAccountView: View {
                 Text("Создание счета")
                 Spacer()
                 Button("", systemImage: "plus") {
-                    let balance = Int64(balance)!
-                    let canTransfer = true //Note: maybe an investment
-                    switch self.type {
-                    case .card:
-                        let card = Card()
-                        card.byDefault = toggleByDefault
-                        card.name = name
-                        card.balance = balance
-                        card.canTransfer = canTransfer
-                        card.currency = currency
-                        card.deleted = false
-                        accountsViewModel.insert(account: Account.card(card))
+                    let acc = Account()
+                    
+                    acc.balance = Int64(balance)!
+                    acc.canTransfer = true //Note: maybe an investment
+                    acc.name = name
+                    acc.currency = currency
+                    acc.deleted = false
+
+                    switch type {
+                    case .card(_):
+                        acc.type = Account.Typ.card(byDefault: toggleByDefault)
                     case .savings:
-                        let savings = Savings()
-                        savings.name = name
-                        savings.balance = balance
-                        savings.canTransfer = canTransfer
-                        savings.currency = currency
-                        savings.deleted = false
-                        accountsViewModel.insert(account: Account.savings(savings))
-                    case .credit:
-                        let credit = Credit()
-                        credit.name = name
-                        credit.balance = balance
-                        credit.canTransfer = canTransfer
-                        credit.currency = currency
-                        credit.deleted = false
-                        credit.creditLimit = Int64(creditLimit)!
-                        accountsViewModel.insert(account: Account.credit(credit))
+                        acc.type = Account.Typ.savings
+                    case .credit(_):
+                        acc.type = Account.Typ.credit(creditLimit: Int64(creditLimit)!)
                     }
+                    accountsViewModel.insert(account: acc)
                     dismiss()
                 }
             }
@@ -149,13 +132,17 @@ struct CreateAccountView: View {
                 
                 TextField("Баланс", text: $balance)
                     .keyboardType(.decimalPad)
-                if type == Account.Typ.credit {
-                    TextField("Кредитный лимит", text: $creditLimit)
-                }
-                if type == Account.Typ.card {
+                
+                switch type {
+                case .card(_):
                     Toggle("Сделать по умолчанию?", isOn: $toggleByDefault)
                         .toggleStyle(.switch)
+                case .savings:
+                    HStack{}
+                case .credit(_):
+                    TextField("Кредитный лимит", text: $creditLimit)
                 }
+            
             }
             .sheet(isPresented: $showSheet, content: {
                 switch sheet {
