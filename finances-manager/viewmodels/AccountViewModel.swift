@@ -8,6 +8,28 @@ class AccountViewModel: ObservableObject {
         accounts = try! DatabaseManager.shared.accountTable.fetchAll().get()
     }
     
+    func account(uuid: String) -> Account? {
+        return self.accounts.first(where: {$0.uuid == uuid})
+    }
+    
+    func index(uuid: String) -> Int? {
+        return self.accounts.firstIndex(where: {$0.uuid == uuid})
+    }
+    
+    func subCost(uuid: String, cost: Int64) {
+        let index = index(uuid: uuid)!
+        let acc = accounts[index].copy()
+        acc.balance -= cost
+        accounts[index] = acc
+    }
+    
+    func addCost(uuid: String, cost: Int64) {
+        let index = index(uuid: uuid)!
+        let acc = accounts[index].copy()
+        acc.balance += cost
+        accounts[index] = acc
+    }
+    
     func insert(account: Account) {
         if case let .failure(err) = DatabaseManager.shared.accountTable.insert(account: account) {
             print("Failed to insert to table account: \(err)")

@@ -18,6 +18,10 @@ class CategoryViewModel: ObservableObject {
         return self.categories.first { $0.uuid == subcategory.categoryId}!
     }
     
+    func subcategory(uuid: String) -> Subcategory? {
+        return self.subcategories.first { $0.uuid == uuid}
+    }
+    
     func insert(category: Category) {
         if case let .failure(err) = DatabaseManager.shared.categoryTable.insert(category: category) {
             print("Failed to insert to table \(CategoryTable.name): \(err.string)")

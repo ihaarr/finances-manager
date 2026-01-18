@@ -165,4 +165,24 @@ class AccountTable {
         
         return .success(())
     }
+    
+    public func subCost(uuid: String, cost: Int64) -> Swift.Result<(), Err> {
+        let acc = AccountTable.table.filter(AccountTable.Schema.uuid == uuid)
+        do {
+            try conn.run(acc.update(AccountTable.Schema.balance -= cost))
+        } catch {
+            return .failure(Err.fail(error))
+        }
+        return .success(())
+    }
+    
+    public func addCost(uuid: String, cost: Int64) -> Swift.Result<(), Error> {
+        let acc = AccountTable.table.filter(AccountTable.Schema.uuid == uuid)
+        do {
+            try conn.run(acc.update(AccountTable.Schema.balance += cost))
+        } catch {
+            return .failure(error)
+        }
+        return .success(())
+    }
 }

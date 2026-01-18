@@ -22,6 +22,7 @@ struct ChooseAccountListView: View {
                         Text("\(acc.balance) / \(creditLimit) \(acc.currency.symbol)")
                     }
                 }
+                .padding([.horizontal, .vertical])
             }
         }
     }
@@ -56,6 +57,7 @@ struct ChooseAccountView: View {
             Section(Account.Typ.StringRepr.credit) {
                 ChooseAccountListView(accounts: accountsViewModel.accounts.credits, account: $account)
             }
+            Spacer()
         }
     }
 }
